@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>बच्चों के लिए पहाड़ा लर्नर</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      padding: 20px;
+      background: #fefae0;
+      color: #333;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2em;
+      color: #d62828;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      border-radius: 12px;
+      border: 2px solid #f77f00;
+      background: #fcbf49;
+      font-size: 1.2em;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #f77f00;
+      color: white;
+    }
+
+    input {
+      padding: 10px;
+      font-size: 1.2em;
+      margin-top: 10px;
+    }
+
+    #question, #feedback {
+      font-size: 1.5em;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📚 बच्चों के लिए पहाड़ा सीखो</h1>
+  <p>कोई एक संख्या चुनो (2 से 20):</p>
+  <input type="number" id="numberInput" min="2" max="20" placeholder="जैसे 2" />
+  <button onclick="startTable()">शुरू करें</button>
+
+  <div id="tableArea"></div>
+  <div id="quizArea">
+    <p id="question"></p>
+    <input type="number" id="answerInput" placeholder="उत्तर लिखो" />
+    <button onclick="checkAnswer()">उत्तर दो</button>
+    <p id="feedback"></p>
+  </div>
+
+  <script>
+    let currentNumber = 2;
+    let questionIndex = 1;
+
+    const synth = window.speechSynthesis;
+
+    function speakHindi(text) {
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'hi-IN';
+      synth.speak(utter);
+    }
+
+    function startTable() {
+      const num = parseInt(document.getElementById("numberInput").value);
+      if (isNaN(num) || num < 2 || num > 20) {
+        alert("कृपया 2 से 20 के बीच कोई संख्या चुनें।");
+        return;
+      }
+      currentNumber = num;
+      questionIndex = 1;
+      const tableArea = document.getElementById("tableArea");
+      tableArea.innerHTML = `<h2>📘 ${currentNumber} का पहाड़ा:</h2>`;
+
+      for (let i = 1; i <= 10; i++) {
+        const result = currentNumber * i;
+        const line = `${currentNumber} गुणा ${i} बराबर ${result}`;
+        tableArea.innerHTML += `<p>${line}</p>`;
+        speakHindi(line);
+      }
+
+      setTimeout(() => {
+        askQuestion();
+      }, 8000); // 8 सेकंड बाद क्विज़
+    }
+
+    function askQuestion() {
+      const questionText = `${currentNumber} गुणा ${questionIndex} कितना होता है?`;
+      document.getElementById("question").innerText = questionText;
+      document.getElementById("answerInput").value = "";
+      document.getElementById("feedback").innerText = "";
+      speakHindi(questionText);
+    }
+
+    function checkAnswer() {
+      const userAns = parseInt(document.getElementById("answerInput").value);
+      const correctAns = currentNumber * questionIndex;
+
+      if (userAns === correctAns) {
+        speakHindi("शाबाश! सही उत्तर।");
+        questionIndex++;
+        if (questionIndex > 10) {
+          speakHindi("बहुत बढ़िया! आपने पूरा पहाड़ा सीख लिया।");
+          document.getElementById("question").innerText = "🎉 पहाड़ा पूरा हो गया!";
+          return;
+        }
+        askQuestion();
+      } else {
+        speakHindi("गलत उत्तर। कोई बात नहीं, चलो दोबारा समझते हैं।");
+        const explain = `${currentNumber} गुणा ${questionIndex} बराबर ${correctAns}`;
+        setTimeout(() => {
+          speakHindi(explain);
+        }, 3000);
+        document.getElementById("feedback").innerText = "❌ गलत उत्तर। फिर से कोशिश करो।";
+      }
+    }
+  </script>
+</body>
+</html>
